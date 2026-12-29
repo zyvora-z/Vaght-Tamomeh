@@ -19,11 +19,12 @@ public class UsageMonitorService extends Service {
     Notification notification(){String channel="vaght_monitor";if(Build.VERSION.SDK_INT>=26){NotificationChannel c=new NotificationChannel(channel,"پایش زمان استفاده",NotificationManager.IMPORTANCE_LOW);((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(c);}return new Notification.Builder(this,channel).setContentTitle("وقت تمومه فعال است").setContentText("زمان استفاده گوشی در حال پایش است").setSmallIcon(android.R.drawable.ic_lock_idle_alarm).build();}
     void check(){
         long now=System.currentTimeMillis();resetIfNewDay(now);
-        if(now-p.getLong("break_until",0)<0){hideOverlay();last=now;return;}
+        android.content.SharedPreferences p=getSharedPreferences(PREF,0);
+        if(now<p.getLong("break_until",0)){hideOverlay();last=now;return;}
         String pkg=topPackage(now);
         if(!pkg.isEmpty()&&!pkg.equals(getPackageName())){long delta=Math.min(10000,Math.max(0,now-last));dailyUsed+=delta;appUsed+=delta;getSharedPreferences(PREF,0).edit().putLong("used_daily",dailyUsed).putLong("used:"+pkg, getSharedPreferences(PREF,0).getLong("used:"+pkg,0)+delta).apply();}
         last=now;
-        android.content.SharedPreferences p=getSharedPreferences(PREF,0);long daily=p.getLong("daily",10800000);
+        long daily=p.getLong("daily",10800000);
         if(daily>0&&dailyUsed>=daily&&!p.getBoolean("warn_daily",false)){p.edit().putBoolean("warn_daily",true).apply();show("وقت تمومههههه!","سهمیه روزانه‌ات تمام شد. می‌توانی همچنان از گوشی استفاده کنی.");}
         long lim=p.getLong("limit:"+pkg,0), used=p.getLong("used:"+pkg,0);
         if(lim>0&&used>=lim&&!p.getBoolean("warn:"+pkg,false)){p.edit().putBoolean("warn:"+pkg,true).apply();show("وقت تمومه!","زمان مجاز این برنامه تمام شد.");}
