@@ -16,7 +16,7 @@ import java.util.*;
 public class UsageMonitorService extends Service {
  Handler h=new Handler();UsageStatsManager usage;String foreground="";long last=0,eventCursor=0,dailyUsed=0;boolean overlay=false;View overlayView;TextView countdown;
  static final String PREF="vaght_prefs";
- Runnable tick=()->{check();h.postDelayed(tick,1000);};
+ Runnable tick=new Runnable(){@Override public void run(){check();h.postDelayed(this,1000);}};
  @Override public void onCreate(){super.onCreate();usage=(UsageStatsManager)getSystemService(USAGE_STATS_SERVICE);startForeground(7,notification());last=System.currentTimeMillis();eventCursor=last-60000;dailyUsed=p().getLong("used_daily",0);h.post(tick);}
  Notification notification(){String channel="vaght_monitor";if(Build.VERSION.SDK_INT>=26){NotificationChannel c=new NotificationChannel(channel,"پایش زمان استفاده",NotificationManager.IMPORTANCE_LOW);((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(c);}return new Notification.Builder(this,channel).setContentTitle("وقت تمومه فعال است").setContentText("پایش سهمیه روزانه").setSmallIcon(android.R.drawable.ic_lock_idle_alarm).build();}
  android.content.SharedPreferences p(){return getSharedPreferences(PREF,0);}
