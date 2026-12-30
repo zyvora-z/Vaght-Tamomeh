@@ -19,7 +19,7 @@ public class MainActivity extends Activity {
  static final String PREF="vaght_prefs";
  android.content.SharedPreferences p;
  LinearLayout root,body,nav;
- TextView title;
+ TextView title,liveDaily,liveBreak;
  boolean dark;
  int bg,panel,accent,fg,muted;
  Handler ui=new Handler();
